@@ -1,0 +1,136 @@
+@startuml cinema_erd
+' ERD — Вариант 6 (Кинотеатр). PlantUML.
+' Рендер: https://www.plantuml.com/plantuml  или  VS Code PlantUML.
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+
+entity genres {
+  * genre_id : smallint <<PK>>
+  --
+  name : varchar(50)
+}
+
+entity films {
+  * film_id : int <<PK>>
+  --
+  title : varchar(200)
+  # genre_id : smallint <<FK>>
+  duration_min : smallint
+  age_rating : varchar(5)
+  release_year : smallint
+  rental_cost : numeric  ' скрыт от кассира
+}
+
+entity halls {
+  * hall_id : smallint <<PK>>
+  --
+  name : varchar(50)
+}
+
+entity seat_types {
+  * seat_type_id : smallint <<PK>>
+  --
+  name : varchar(30)
+  multiplier : numeric(4,2)
+}
+
+entity seats {
+  * seat_id : int <<PK>>
+  --
+  # hall_id : smallint <<FK>>
+  # seat_type_id : smallint <<FK>>
+  row_no : smallint
+  seat_no : smallint
+}
+
+entity employees {
+  * employee_id : int <<PK>>
+  --
+  full_name : varchar(120)
+  role : varchar(20)
+  hired_at : date
+}
+
+entity shifts {
+  * shift_id : int <<PK>>
+  --
+  # employee_id : int <<FK>>
+  starts_at : timestamptz
+  ends_at : timestamptz
+}
+
+entity screenings {
+  * screening_id : bigint <<PK>>
+  --
+  # film_id : int <<FK>>
+  # hall_id : smallint <<FK>>
+  starts_at : timestamptz
+  base_price : numeric(10,2)
+  version : integer
+}
+
+entity price_rules {
+  * price_rule_id : smallint <<PK>>
+  --
+  # seat_type_id : smallint <<FK>>
+  time_category : varchar(15)
+  price : numeric(10,2)
+}
+
+entity customers {
+  * customer_id : int <<PK>>
+  --
+  full_name : varchar(120)
+  phone : varchar(20) <<UQ>>
+  created_at : timestamptz
+}
+
+entity promotions {
+  * promotion_id : smallint <<PK>>
+  --
+  name : varchar(80)
+  discount_pct : numeric(5,2)
+  valid_from : date
+  valid_to : date
+}
+
+entity tickets {
+  * ticket_id : bigint <<PK>>
+  --
+  # screening_id : bigint <<FK>>
+  # seat_id : int <<FK>>
+  # customer_id : int <<FK>>
+  # cashier_id : int <<FK>>
+  # promotion_id : smallint <<FK>>
+  price : numeric(10,2)
+  status : varchar(10)
+  sold_at : timestamptz
+}
+
+entity refunds {
+  * refund_id : bigint <<PK>>
+  --
+  # ticket_id : bigint <<FK>> <<UQ>>
+  # cashier_id : int <<FK>>
+  amount : numeric(10,2)
+  reason : text
+  refunded_at : timestamptz
+}
+
+genres     ||--o{ films
+films      ||--o{ screenings
+halls      ||--o{ screenings
+halls      ||--o{ seats
+seat_types ||--o{ seats
+seat_types ||--o{ price_rules
+employees  ||--o{ shifts
+screenings ||--o{ tickets
+seats      ||--o{ tickets
+customers  ||--o{ tickets
+employees  ||--o{ tickets
+promotions ||--o{ tickets
+tickets    ||--|| refunds
+employees  ||--o{ refunds
+
+@enduml
